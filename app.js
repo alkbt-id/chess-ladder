@@ -72,6 +72,14 @@ const cg = Chessground($("#board"), {
   drawable: { enabled: true, visible: true },
 });
 
+// chessground remembers where the board is on the screen and measures again only when the page scrolls or the
+// window or the board changes size. The board also moves without any of that: on the iPhone's Home Screen the header
+// grows by the status bar's height after the first measure, and the finger then landed a square off the piece.
+// So the board is measured again at every press, before chessground handles it.
+for (const type of ["mousedown", "touchstart"]) {
+  $("#board").addEventListener(type, () => cg.state.dom.bounds.clear(), { capture: true, passive: true });
+}
+
 function drawBoard() {
   const g = V.game;
   closePromotion();
@@ -369,10 +377,11 @@ function gamePanel() {
   const number = el("div");
   number.append(el("div", "number", String(mode.rating)), el("div", "label", `рейтинг · ${MODE_NAME[V.mode].toLowerCase()}`));
   head.append(number);
-  if (mode.games) head.append(button(`Партии (${mode.games})`, "link", openGames));
-  const nodes = [head, el("p", "about", aboutLine())];
-  const status = statusLine();
-  if (status) nodes.push(status);
+  // the status and, beside it, the way to the games played (on a phone the rating above is hidden: it is in the tabs)
+  const row = el("div", "status-row");
+  row.append(statusLine() ?? el("span", "status"));
+  if (mode.games) row.append(button(`Партии (${mode.games})`, "link", openGames));
+  const nodes = [head, el("p", "about", aboutLine()), row];
   if (note) {
     const problem = el("p", "note", note + " ");
     if (g.bot_turn && !thinking) problem.append(button("Повторить", "link", botTurn));

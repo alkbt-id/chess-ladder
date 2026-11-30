@@ -23,8 +23,13 @@
   --top-h: 48px;
   /* the board is a square as big as the window allows: its height (less the header and the two name rows) or its
      width (less the panel); width and height are both set from it — WebKit sizes rows before aspect-ratio */
-  --board: min(calc(100vh - var(--top-h) - 104px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), calc(100vw - var(--side-w) - 46px));
+  --board: min(calc(var(--vh) - var(--top-h) - 104px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), calc(100vw - var(--side-w) - 46px));
+  /* the height of what is seen: on a phone Safari's bars come and go, and 100vh counts the part under them */
+  --vh: 100vh;
   color-scheme: light;
+}
+@supports (height: 100dvh) {
+  :root { --vh: 100dvh; }
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -53,7 +58,7 @@ body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--font-body)
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 p, h2, h3 { margin: 0; }
-.app { width: 100vw; height: 100vh; display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
+.app { width: 100vw; height: var(--vh); display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
 
 /* ---------- header: the name and the two modes ---------- */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(6px + env(safe-area-inset-top, 0px)) 16px 6px; border-bottom: 1px solid var(--line); background: var(--surface); min-height: var(--top-h); }
@@ -93,7 +98,9 @@ p, h2, h3 { margin: 0; }
 .link { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; font-size: 13px; }
 .link:hover { text-decoration: underline; }
 .about { color: var(--muted); font-size: 13px; }
-.status { font-size: 15px; font-weight: 600; min-height: 23px; }
+.status-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 23px; }
+.status { font-size: 15px; font-weight: 600; min-height: 23px; flex: 1; }
+.link { white-space: nowrap; }
 .status.wait { color: var(--muted); font-weight: 400; }
 .note { color: var(--bad); font-size: 13px; }
 
@@ -143,15 +150,31 @@ p, h2, h3 { margin: 0; }
 .promo-sq:hover, .promo-sq:focus-visible { border-radius: 0; background: radial-gradient(circle, #fff 22%, #e69f00 100%); outline: none; }
 .promo.cg-wrap piece { position: static; display: block; width: 100%; height: 100%; transform: none; pointer-events: none; will-change: auto; }
 
-/* ---------- a tall, narrow window (an iPad upright, a phone): the panel goes under the board ---------- */
+/* ---------- a tall, narrow window (a phone, an iPad upright): the board from edge to edge, the panel under it ----------
+   The board is as wide as the screen, whatever is left for the panel (2026-11-30: on an iPhone it was kept to three
+   quarters of the width to leave the panel 400 pixels). So the panel is short here: the rating is already in the
+   mode buttons at the top, and what does not fit scrolls. */
 @media (max-aspect-ratio: 1/1) {
-  /* the panel under the board needs about 300px: the rating, the status, three lines of moves, the buttons */
-  :root { --board: min(calc(100vw - 28px), calc(100vh - var(--top-h) - 400px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
-  .layout { grid-template-columns: var(--board); grid-template-rows: auto 1fr; align-content: stretch; }
-  .side { height: auto; }
-  .side-body { padding: 12px 14px; gap: 10px; }
-  .rank .number { font-size: 34px; }
-  .about { display: none; }
+  :root { --board: 100vw; --top-h: 44px; }
   .title { display: none; }
-  .top { justify-content: center; }
+  .top { justify-content: center; padding-left: 8px; padding-right: 8px; }
+  /* the panel gets what the board leaves, and at least 170px: below that the page scrolls to it */
+  .layout { grid-template-columns: 100vw; grid-template-rows: auto minmax(170px, 1fr); gap: 4px; padding: 4px 0 calc(8px + env(safe-area-inset-bottom, 0px)); overflow-x: hidden; overflow-y: auto; }
+  .board-col { gap: 2px; }
+  .player { padding: 0 10px; }
+  .board-wrap { border-radius: 0; box-shadow: none; }
+  .side { height: auto; min-height: 0; margin: 0 8px; }
+  .side-body { padding: 10px 12px; gap: 8px; overflow-y: auto; }
+  .rank, .about { display: none; }
+  .moves { min-height: 28px; padding: 4px 0; }
+  .result { padding: 8px 10px; grid-template-columns: auto 1fr; column-gap: 10px; align-items: baseline; }
+  .result h2 { font-size: 18px; }
+  .result .change { grid-column: 1 / -1; }
+  .btn.big { min-height: 40px; }
+}
+/* an iPad upright has width to spare: the board gives up a little of it so that the end of a game fits under it */
+@media (max-aspect-ratio: 1/1) and (min-width: 700px) {
+  :root { --board: min(100vw, calc(var(--vh) - var(--top-h) - 280px)); }
+  .layout { justify-content: center; grid-template-columns: var(--board); }
+  .side { margin: 0; }
 }
