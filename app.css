@@ -1,0 +1,157 @@
+/* «Шахматная лестница»: the look of «Шахматный тренер» and «Видение доски» (colours, fonts, buttons, board).
+   Two columns: the board, sized by the window, and the panel with the rating, the moves and the buttons. */
+:root {
+  --bg: #e9ebe9;
+  --surface: #ffffff;
+  --surface-2: #f4f5f4;
+  --surface-3: #eceeec;
+  --ink: #1b1f1d;
+  --muted: #5d6762;
+  --line: #d6dbd8;
+  --accent: #2a6a93;
+  --accent-bg: #2a6a93;
+  --accent-ink: #ffffff;
+  --accent-soft: #dce9f2;
+  --good: #2c7a4b;
+  --good-soft: #dcefe2;
+  --bad: #b23b2a;
+  --bad-soft: #f6e0dc;
+  --font-display: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --side-w: 340px;
+  --top-h: 48px;
+  /* the board is a square as big as the window allows: its height (less the header and the two name rows) or its
+     width (less the panel); width and height are both set from it — WebKit sizes rows before aspect-ratio */
+  --board: min(calc(100vh - var(--top-h) - 104px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), calc(100vw - var(--side-w) - 46px));
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #181818;
+    --surface: #1f1f1f;
+    --surface-2: #262626;
+    --surface-3: #2d2d2d;
+    --ink: #cccccc;
+    --muted: #9d9d9d;
+    --line: #333333;
+    --accent: #7db3e3;
+    --accent-bg: #2c74af;
+    --accent-ink: #ffffff;
+    --accent-soft: #1c3a56;
+    --good: #73c991;
+    --good-soft: #1f3326;
+    --bad: #f48771;
+    --bad-soft: #3d2121;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--font-body); -webkit-font-smoothing: antialiased; overflow: hidden; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+p, h2, h3 { margin: 0; }
+.app { width: 100vw; height: 100vh; display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
+
+/* ---------- header: the name and the two modes ---------- */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(6px + env(safe-area-inset-top, 0px)) 16px 6px; border-bottom: 1px solid var(--line); background: var(--surface); min-height: var(--top-h); }
+.title { font: 600 15px/1.2 var(--font-display); white-space: nowrap; }
+.modes { display: flex; gap: 2px; padding: 2px; background: var(--surface-3); border-radius: 9px; }
+.mode { display: flex; align-items: baseline; gap: 8px; border: 0; background: none; border-radius: 7px; padding: 5px 12px; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.mode b { font: 600 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.mode.chosen { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+.mode:focus-visible, .btn:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- layout ---------- */
+.layout { min-height: 0; display: grid; grid-template-columns: auto var(--side-w); gap: 14px; justify-content: center; align-content: start; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); overflow: hidden; }
+.board-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: var(--board); }
+.board-wrap { position: relative; width: var(--board); height: var(--board); flex: none; border-radius: 3px; overflow: hidden; box-shadow: 0 10px 28px -14px rgba(0,0,0,.5); touch-action: none; -webkit-user-select: none; user-select: none; }
+#board { width: 100%; height: 100%; }
+.player { display: flex; align-items: center; gap: 8px; min-height: 28px; font-weight: 600; }
+.player .dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--muted); flex: none; }
+.player .dot.white { background: #fff; }
+.player .dot.black { background: #222; }
+.player .name { white-space: nowrap; }
+.player .what { font-weight: 400; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player .turn { margin-left: auto; font-weight: 400; color: var(--muted); white-space: nowrap; }
+/* the material balance: the pieces a side has more of, overlapping as on Lichess, and «+N» */
+.mat.cg-wrap { display: inline-flex; align-items: center; gap: 7px; height: 26px; flex: none; font: 600 13px var(--font-body); color: var(--muted); }
+.mat .grp { display: inline-flex; }
+.mat.cg-wrap piece { position: static; display: inline-block; width: 26px; height: 26px; margin-right: -13px; transform: none; z-index: auto; will-change: auto; pointer-events: none; }
+.mat .grp piece:last-child { margin-right: 0; }
+.mat.cg-wrap piece.black { filter: drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 1px rgba(255,255,255,.6)); }
+.player .turn.now { color: var(--accent); font-weight: 600; }
+.side { height: calc(var(--board) + 68px); min-height: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.side-body { flex: 1; min-height: 0; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- the rating ---------- */
+.rank { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.rank .number { font: 700 44px/1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+.rank .label { color: var(--muted); font-size: 12px; }
+.link { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; font-size: 13px; }
+.link:hover { text-decoration: underline; }
+.about { color: var(--muted); font-size: 13px; }
+.status { font-size: 15px; font-weight: 600; min-height: 23px; }
+.status.wait { color: var(--muted); font-weight: 400; }
+.note { color: var(--bad); font-size: 13px; }
+
+/* ---------- the moves ---------- */
+.moves { flex: 1; min-height: 60px; overflow-y: auto; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px 0; display: grid; grid-template-columns: 34px 1fr 1fr; align-content: start; row-gap: 2px; font-size: 14px; }
+.moves .n { color: var(--muted); font-family: var(--font-mono); font-size: 12px; align-self: center; }
+.moves .m { padding: 1px 6px; border-radius: 4px; }
+.moves .m.last { background: var(--accent-soft); font-weight: 600; }
+.moves .empty { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
+
+/* ---------- buttons ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 600 13px/1 var(--font-body); border-radius: 8px; min-height: 36px; padding: 0 12px; cursor: pointer; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); white-space: nowrap; }
+.btn:hover:not(:disabled) { border-color: var(--muted); }
+.btn.primary { background: var(--accent-bg); border-color: var(--accent-bg); color: var(--accent-ink); }
+.btn.danger { color: var(--bad); border-color: var(--bad); }
+.btn.big { min-height: 44px; width: 100%; font-size: 15px; border-radius: 10px; }
+.btn.small { min-height: 28px; padding: 0 9px; font-size: 12px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.actions { display: flex; gap: 8px; }
+.actions .btn { flex: 1; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- the end of a game ---------- */
+.result { border-radius: 9px; padding: 12px; display: grid; gap: 4px; background: var(--surface-2); }
+.result.win { background: var(--good-soft); }
+.result.loss { background: var(--bad-soft); }
+.result h2 { font: 700 22px/1.2 var(--font-display); }
+.result.win h2 { color: var(--good); }
+.result.loss h2 { color: var(--bad); }
+.result .change { font-variant-numeric: tabular-nums; }
+
+/* ---------- the games played ---------- */
+.games-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.games-head h2 { font: 600 17px/1.3 var(--font-display); }
+.games { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 0 -4px; padding: 0 4px; }
+.game { border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; display: grid; gap: 5px; }
+.game .line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.game .verdict { font-weight: 700; }
+.game .verdict.win { color: var(--good); }
+.game .verdict.loss { color: var(--bad); }
+.game .meta { color: var(--muted); font-size: 12px; }
+.game .tools { display: flex; gap: 6px; justify-content: flex-end; }
+
+/* promotion choice over the board (Lichess style): four pieces from the promotion square */
+.promo.cg-wrap { position: absolute; inset: 0; z-index: 20; background: rgba(0, 0, 0, .45); }
+.promo-sq { position: absolute; width: 12.5%; height: 12.5%; border: 0; padding: 0; cursor: pointer; border-radius: 50%; background: radial-gradient(circle, #fff 55%, #b0b0b0 100%); box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+.promo-sq:hover, .promo-sq:focus-visible { border-radius: 0; background: radial-gradient(circle, #fff 22%, #e69f00 100%); outline: none; }
+.promo.cg-wrap piece { position: static; display: block; width: 100%; height: 100%; transform: none; pointer-events: none; will-change: auto; }
+
+/* ---------- a tall, narrow window (an iPad upright, a phone): the panel goes under the board ---------- */
+@media (max-aspect-ratio: 1/1) {
+  /* the panel under the board needs about 300px: the rating, the status, three lines of moves, the buttons */
+  :root { --board: min(calc(100vw - 28px), calc(100vh - var(--top-h) - 400px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
+  .layout { grid-template-columns: var(--board); grid-template-rows: auto 1fr; align-content: stretch; }
+  .side { height: auto; }
+  .side-body { padding: 12px 14px; gap: 10px; }
+  .rank .number { font-size: 34px; }
+  .about { display: none; }
+  .title { display: none; }
+  .top { justify-content: center; }
+}

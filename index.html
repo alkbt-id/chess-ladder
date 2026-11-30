@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru" data-mode="local">
+<head>
+<meta charset="utf-8">
+<meta name="ladder-version" content="2026-11-30 11:21">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- iPad: the page runs under the status bar and pads its header by the safe area, as in «Шахматный тренер» -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Лестница">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1f1f1f" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>Шахматная лестница</title>
+<link rel="stylesheet" href="vendor/chessground.base.css">
+<link rel="stylesheet" href="vendor/board.lichess-brown.css">
+<link rel="stylesheet" href="vendor/pieces.merida.css">
+<!-- ?v=: the iPad keeps static files cached; bump it (here and on app.js below) when app.css or app.js changes -->
+<link rel="stylesheet" href="app.css?v=202611301121">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="title">Шахматная лестница</div>
+    <!-- the two modes, each with its own rating and its own game -->
+    <div class="modes" id="modes" role="group" aria-label="Режим"></div>
+  </header>
+  <main class="layout">
+    <section class="board-col">
+      <div class="player" id="bot-row"></div>
+      <div class="board-wrap" id="board-wrap"><div id="board"></div></div>
+      <div class="player" id="you-row"></div>
+    </section>
+    <aside class="side"><div class="side-body" id="panel"></div></aside>
+  </main>
+</div>
+<script type="module" src="app.js?v=202611301121"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>

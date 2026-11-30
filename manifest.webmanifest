@@ -1,0 +1,19 @@
+{
+  "name": "Шахматная лестница",
+  "short_name": "Лестница",
+  "description": "Шахматы с ботом твоего уровня или с сильнейшим ботом, который даёт фору",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1f1f1f",
+  "theme_color": "#1f1f1f",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
