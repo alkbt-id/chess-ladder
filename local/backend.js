@@ -102,7 +102,6 @@ export async function createBackend(onProgress = () => {}) {
     "/api/new": (body) => games.new(body.mode),
     "/api/move": (body) => games.move(body.mode, body.game, body.uci),
     "/api/bot": (body) => games.bot(body.mode, body.game),
-    "/api/undo": (body) => games.undo(body.mode, body.game),
     "/api/resign": (body) => games.resign(body.mode, body.game),
     "/api/games": (body) => games.history(body.mode),
     "/api/delete": (body) => games.delete(body.mode, body.game),

@@ -93,8 +93,6 @@ export function createGames({ store, bots, ready = () => true, now = () => new D
   }
 
   const botName = (game) => (game.mode === "level" ? `Maia ${game.setting ?? game.rating}` : `Stockfish ${odds.text(game.odds)}`.trim());
-  /** The places of your moves in the game's list (the first mover of every game is White). */
-  const ownMoves = (game) => game.moves.map((_, index) => index).filter((index) => index % 2 === (game.color === "white" ? 0 : 1));
 
   function viewGame(game) {
     const pos = positionOf(game);
@@ -113,7 +111,6 @@ export function createGames({ store, bots, ready = () => true, now = () => new D
       bot: botName(game), fen: pos.fen, turn: pos.turn === "w" ? "white" : "black", check: pos.chess.isCheck(),
       last: last ? [last.slice(0, 2), last.slice(2, 4)] : null, dests, san: pos.chess.history(), first: "white",
       status: game.status, end: game.end, your_turn: yours, bot_turn: playing && !yours,
-      can_undo: yours && ownMoves(game).length > 0,
     };
   }
 
@@ -206,17 +203,6 @@ export function createGames({ store, bots, ready = () => true, now = () => new D
         push(now, reply);
         save();
       }
-      return view();
-    },
-
-    /** Takes back your last move and the bot's answer to it. */
-    undo(name, gameId) {
-      const game = gameOf(name, gameId);
-      if (game.status !== "play" || positionOf(game).turn !== userOf(game)) throw new Error("ход назад — только в свой ход");
-      const own = ownMoves(game);
-      if (!own.length) throw new Error("ты ещё не ходил");
-      game.moves.length = own.at(-1);
-      save();
       return view();
     },
 

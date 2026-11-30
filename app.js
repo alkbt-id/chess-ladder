@@ -450,10 +450,7 @@ function gamePanel() {
     nodes.push(resultBlock(), button("Новая партия", "btn primary big", () => act("/api/new", { mode: V.mode })));
   } else {
     const actions = el("div", "actions");
-    actions.append(
-      button("Ход назад", "btn", () => act("/api/undo"), !g.can_undo),
-      button(resignAsked ? "Точно сдаться?" : "Сдаться", resignAsked ? "btn danger" : "btn", resign),
-    );
+    actions.append(button(resignAsked ? "Точно сдаться?" : "Сдаться", resignAsked ? "btn danger" : "btn", resign));
     nodes.push(actions);
   }
   return nodes;
