@@ -11,5 +11,5 @@
   Сила каждой форы измерена заранее партиями против Maia (`calibration.json`).
 
 Правила — [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause), доска —
-[chessground](https://github.com/lichess-org/chessground) (GPL-3.0), звуки — набор «sfx» Lichess (Enigmahack, AGPLv3+). Здесь только готовая страница, собранная
+[chessground](https://github.com/lichess-org/chessground) (GPL-3.0). Звуки страница делает сама. Здесь только готовая страница, собранная
 `tools/build_pages.py` из проекта «Шахматная лестница»; её код — `app.js` и `local/`. Лицензия GPL-3.0 (`LICENSE`).

@@ -10,8 +10,5 @@
   GPL-3.0 (`Copying.txt`). A static host cannot turn on cross-origin isolation, so the page runs on one thread.
 - `chessground/`, `chessground.base.css`, `board.lichess-brown.css`, `pieces.merida.css` — the board of Lichess,
   GPL-3.0 (https://github.com/lichess-org/chessground).
-- `sound-sfx/` — five sounds of Lichess's "sfx" set by Enigmahack (https://github.com/lichess-org/lila,
-  `public/sound/sfx`), AGPLv3+ by lila's COPYING.md: the page's sounds. (`sound/` is Lichess's "standard" set for
-  the Mac's app, which lila lists as non-free: it is fetched by `scripts/fetch_sounds.sh` and stays out of git and
-  out of the page.)
-
+- `sound/` — Lichess's "standard" sounds for the Mac's app, which lila lists as non-free: fetched by
+  `scripts/fetch_sounds.sh`, kept out of git and out of the page (the page makes its own, `local/sound.js`).

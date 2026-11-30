@@ -44,11 +44,12 @@ const here = () => ({ mode: V.mode, game: V.game.id });
 
 // ---------- sounds ----------
 // The Mac's app: Lichess "standard", which is not free to publish (scripts/fetch_sounds.sh fetches it; silent
-// without). The page on its own: Lichess "sfx" by Enigmahack, AGPLv3+ — a set that may be published (vendor/sound-sfx).
+// without). The page on its own makes its sounds itself (local/sound.js): a short dull knock with the same
+// character, and two soft notes at the end of a game.
 // The handling is the go ladder's, learnt on the iPhone: Safari keeps sound off until the player touches the page,
 // and leaves it mute after the page has slept in the background (most of all from the Home Screen) — its clock then
 // stands still. So every touch wakes the sound, and a dead one is replaced inside that touch.
-const SOUND_DIR = LOCAL ? "vendor/sound-sfx/" : "/static/vendor/sound/";
+const SOUND_DIR = "/static/vendor/sound/";
 const SOUND_NAMES = LOCAL ? ["Move", "Capture", "Victory", "Defeat", "Draw"] : ["Move", "Capture", "GenericNotify"];
 const END_SOUND = { win: "Victory", loss: "Defeat", draw: "Draw" };
 const LATE = 250; // ms: a sound that could not start by then is dropped — late, it comes on the wrong move
@@ -59,7 +60,7 @@ let buffers = {}; // name → the sound decoded for this AudioContext
 let lastLook = null; // wall time and sound time at the last look
 
 function fetchSounds() {
-  if (soundsAsked) return;
+  if (soundsAsked || LOCAL) return; // the page on its own has no files: it draws its sounds
   soundsAsked = true;
   for (const name of SOUND_NAMES) {
     fetch(`${SOUND_DIR}${name}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : null))
@@ -67,9 +68,14 @@ function fetchSounds() {
   }
 }
 function decode(name) {
-  if (!audio || !soundFiles[name] || buffers[name]) return;
+  if (!audio || buffers[name]) return;
   const context = audio;
-  context.decodeAudioData(soundFiles[name].slice(0)).then((buffer) => { if (audio === context) buffers[name] = buffer; }).catch(() => {});
+  const keep = (buffer) => { if (audio === context) buffers[name] = buffer; };
+  if (LOCAL) {
+    import("./local/sound.js").then((sound) => sound.render(name, context.sampleRate)).then(keep).catch(() => {});
+  } else if (soundFiles[name]) {
+    context.decodeAudioData(soundFiles[name].slice(0)).then(keep).catch(() => {});
+  }
 }
 function dropSound() {
   audio?.close().catch(() => {});
