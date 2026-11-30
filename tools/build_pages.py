@@ -26,7 +26,7 @@ OUT = ROOT / "build" / "pages"
 MODEL = config.HOME / "web" / "maia3-23m.onnx"
 PART = 90_000_000  # GitHub keeps files under 100 MB
 FILES = ["app.js", "app.css", "favicon.png", "apple-touch-icon.png", "icon.png"]
-FOLDERS = ["local", "vendor/chessground", "vendor/ort-1.31.1", "vendor/stockfish-19"]
+FOLDERS = ["local", "vendor/chessground", "vendor/ort-1.31.1", "vendor/stockfish-19", "vendor/sound-sfx"]
 VENDOR = ["chess.js", "chessground.base.css", "board.lichess-brown.css", "pieces.merida.css", "NOTICE.md"]
 TOOLS = ["scripts/export_onnx.py", "scripts/build_pages.py"]  # how the page's files are made, for whoever asks
 
@@ -80,7 +80,7 @@ README = """# Шахматная лестница
   Сила каждой форы измерена заранее партиями против Maia (`calibration.json`).
 
 Правила — [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause), доска —
-[chessground](https://github.com/lichess-org/chessground) (GPL-3.0). Здесь только готовая страница, собранная
+[chessground](https://github.com/lichess-org/chessground) (GPL-3.0), звуки — набор «sfx» Lichess (Enigmahack, AGPLv3+). Здесь только готовая страница, собранная
 `tools/build_pages.py` из проекта «Шахматная лестница»; её код — `app.js` и `local/`. Лицензия GPL-3.0 (`LICENSE`).
 """
 

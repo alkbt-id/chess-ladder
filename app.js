@@ -42,25 +42,77 @@ async function call(path, body) {
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const here = () => ({ mode: V.mode, game: V.game.id });
 
-// ---------- sounds (Lichess "standard", fetched by scripts/fetch_sounds.sh; silent without them) ----------
-const sounds = {};
+// ---------- sounds ----------
+// The Mac's app: Lichess "standard", which is not free to publish (scripts/fetch_sounds.sh fetches it; silent
+// without). The page on its own: Lichess "sfx" by Enigmahack, AGPLv3+ — a set that may be published (vendor/sound-sfx).
+// The handling is the go ladder's, learnt on the iPhone: Safari keeps sound off until the player touches the page,
+// and leaves it mute after the page has slept in the background (most of all from the Home Screen) — its clock then
+// stands still. So every touch wakes the sound, and a dead one is replaced inside that touch.
+const SOUND_DIR = LOCAL ? "vendor/sound-sfx/" : "/static/vendor/sound/";
+const SOUND_NAMES = LOCAL ? ["Move", "Capture", "Victory", "Defeat", "Draw"] : ["Move", "Capture", "GenericNotify"];
+const END_SOUND = { win: "Victory", loss: "Defeat", draw: "Draw" };
+const LATE = 250; // ms: a sound that could not start by then is dropped — late, it comes on the wrong move
+const soundFiles = {}; // name → the file's bytes, fetched once
+let soundsAsked = false;
 let audio = null;
-function unlockAudio() {
-  if (LOCAL) return; // the sounds are Lichess's and not free to publish: the page on its own is silent
-  try { audio = new AudioContext(); } catch { return; }
-  for (const name of ["Move", "Capture", "GenericNotify"]) {
-    fetch(`/static/vendor/sound/${name}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : null))
-      .then((buffer) => buffer && audio.decodeAudioData(buffer)).then((b) => { if (b) sounds[name] = b; }).catch(() => {});
+let buffers = {}; // name → the sound decoded for this AudioContext
+let lastLook = null; // wall time and sound time at the last look
+
+function fetchSounds() {
+  if (soundsAsked) return;
+  soundsAsked = true;
+  for (const name of SOUND_NAMES) {
+    fetch(`${SOUND_DIR}${name}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((bytes) => { if (bytes) { soundFiles[name] = bytes; decode(name); } }).catch(() => {});
   }
 }
-function play(name) {
-  if (!audio || !sounds[name]) return;
+function decode(name) {
+  if (!audio || !soundFiles[name] || buffers[name]) return;
+  const context = audio;
+  context.decodeAudioData(soundFiles[name].slice(0)).then((buffer) => { if (audio === context) buffers[name] = buffer; }).catch(() => {});
+}
+function dropSound() {
+  audio?.close().catch(() => {});
+  audio = null;
+  buffers = {};
+  lastLook = null;
+}
+function soundIsDead() {
+  if (audio.state === "interrupted" || audio.state === "closed") return true;
+  if (audio.state !== "running" || !lastLook) return false;
+  const wall = (performance.now() - lastLook.wall) / 1000;
+  return wall > 0.2 && audio.currentTime - lastLook.sound < wall / 4;
+}
+function wakeSound() {
+  if (!window.AudioContext) return;
+  fetchSounds();
+  if (audio && soundIsDead()) dropSound();
+  if (!audio) {
+    audio = new AudioContext();
+    for (const name of SOUND_NAMES) decode(name);
+  }
+  if (audio.state !== "running") audio.resume().catch(() => {});
+  lastLook = { wall: performance.now(), sound: audio.currentTime };
+}
+function strike(name) {
+  if (!buffers[name]) return;
   const source = audio.createBufferSource();
-  source.buffer = sounds[name];
+  source.buffer = buffers[name];
   source.connect(audio.destination);
   source.start();
 }
-document.addEventListener("pointerdown", unlockAudio, { once: true, capture: true });
+function play(name) {
+  if (!audio) return; // no touch yet: the browser would not sound anyway
+  if (audio.state === "running") { strike(name); return; }
+  const asked = performance.now();
+  const context = audio;
+  context.resume().then(() => {
+    if (audio === context && context.state === "running" && performance.now() - asked < LATE) strike(name);
+  }, () => {});
+}
+for (const type of ["pointerdown", "pointerup", "keydown"]) document.addEventListener(type, wakeSound, true);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") dropSound(); });
+navigator.mediaDevices?.addEventListener?.("devicechange", dropSound);
 
 // ---------- the board ----------
 const cg = Chessground($("#board"), {
@@ -146,7 +198,7 @@ function show(view) {
   V = view;
   const g = view.game;
   if (before && before.id === g.id && g.san.length > before.san.length) play(g.san.at(-1).includes("x") ? "Capture" : "Move");
-  if (before && before.id === g.id && before.status === "play" && g.status === "over") play("GenericNotify");
+  if (before && before.id === g.id && before.status === "play" && g.status === "over") play(LOCAL ? END_SOUND[g.end.result] : "GenericNotify");
   if (!before || before.id !== g.id) resignAsked = false;
   render();
   if (g.bot_turn) botTurn();
