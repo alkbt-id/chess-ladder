@@ -12,4 +12,5 @@
 
 Правила — [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause), доска —
 [chessground](https://github.com/lichess-org/chessground) (GPL-3.0). Звуки страница делает сама. Здесь только готовая страница, собранная
-`tools/build_pages.py` из проекта «Шахматная лестница»; её код — `app.js` и `local/`. Лицензия GPL-3.0 (`LICENSE`).
+`tools/build_pages.py` из проекта «Шахматная лестница» (<https://github.com/alkbt-id/chess-ladder-src>); её код —
+`app.js` и `local/`. Лицензия GPL-3.0 (`LICENSE`).
